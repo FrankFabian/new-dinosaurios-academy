@@ -6,6 +6,8 @@ from django.middleware import csrf
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
+from .special_permissions import effective_special_permissions
+
 
 def user_payload(user):
     return {
@@ -13,6 +15,7 @@ def user_payload(user):
         "email": user.email,
         "name": user.get_full_name() or user.get_username(),
         "roles": list(user.groups.order_by("name").values_list("name", flat=True)),
+        "permissions": effective_special_permissions(user),
     }
 
 

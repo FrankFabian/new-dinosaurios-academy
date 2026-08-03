@@ -5,6 +5,7 @@
   "scripts": {
     "install": "node scripts/install-lifecycle.mjs",
     "lint": "pnpm -r lint",
+    "seed:users": "pnpm --filter backend seed:users",
     "test": "pnpm run test:scaffold && pnpm -r test",
     "test:scaffold": "node --test tests/*.test.mjs",
     "test:backend": "pnpm --filter backend test",

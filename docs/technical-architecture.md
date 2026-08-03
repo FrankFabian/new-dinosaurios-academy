@@ -57,6 +57,12 @@ Authorization uses Django Groups and Permissions as the base, with domain-specif
 Rules:
 
 - roles map to Django groups: `admin`, `staff`, `coach`, `guardian`, `student`
+- product roles are fixed system roles; the product UI assigns existing groups and does not create custom roles
+- product `admin` and `staff` roles are distinct from Django technical flags `is_staff` and `is_superuser`
+- special product permissions use Django `Permission` records from the controlled `accounts` permission list and are assigned directly to users
+- admin users have special product permissions implicitly
+- future modules add concrete permission codenames, labels, descriptions, and tests to the `accounts` special-permission list
+- future code should call `accounts.special_permissions.has_special_permission(user, codename)` instead of duplicating special-permission logic
 - Django permissions cover general CRUD capabilities
 - domain checks restrict object access by context
 - coaches can access assigned class groups
