@@ -7,6 +7,7 @@
     "dev": "..\\..\\.venv\\Scripts\\python.exe manage.py runserver 0.0.0.0:8000",
     "lint": "..\\..\\.venv\\Scripts\\python.exe manage.py check",
     "seed:academics": "..\\..\\.venv\\Scripts\\python.exe manage.py seed_academic_structure",
+    "seed:groups": "..\\..\\.venv\\Scripts\\python.exe manage.py seed_class_groups",
     "seed:users": "..\\..\\.venv\\Scripts\\python.exe manage.py seed_operational_users",
     "test": "..\\..\\.venv\\Scripts\\python.exe manage.py test health config accounts academics",
     "typecheck": "..\\..\\.venv\\Scripts\\python.exe manage.py check"

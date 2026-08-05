@@ -88,6 +88,7 @@ test("current user forwards Django session cookies and returns authenticated rol
             id: 42,
             email: "admin@example.com",
             name: "Admin Academy",
+            permissions: ["override_schedule_conflicts", 17],
             roles: ["admin", "unsupported-role", "coach"],
           },
         }),
@@ -102,6 +103,7 @@ test("current user forwards Django session cookies and returns authenticated rol
       id: 42,
       email: "admin@example.com",
       name: "Admin Academy",
+      permissions: ["override_schedule_conflicts"],
       roles: ["admin", "coach"],
     },
   });
