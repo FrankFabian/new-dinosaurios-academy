@@ -8,8 +8,9 @@
     "lint": "..\\..\\.venv\\Scripts\\python.exe manage.py check",
     "seed:academics": "..\\..\\.venv\\Scripts\\python.exe manage.py seed_academic_structure",
     "seed:groups": "..\\..\\.venv\\Scripts\\python.exe manage.py seed_class_groups",
+    "seed:people": "..\\..\\.venv\\Scripts\\python.exe manage.py seed_people",
     "seed:users": "..\\..\\.venv\\Scripts\\python.exe manage.py seed_operational_users",
-    "test": "..\\..\\.venv\\Scripts\\python.exe manage.py test health config accounts academics",
+    "test": "..\\..\\.venv\\Scripts\\python.exe manage.py test health config accounts academics people",
     "typecheck": "..\\..\\.venv\\Scripts\\python.exe manage.py check"
   }
 }
