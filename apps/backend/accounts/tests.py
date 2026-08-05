@@ -336,10 +336,26 @@ class OperationalUserSeedTests(TestCase):
         call_command("seed_operational_users", stdout=first_output)
         call_command("seed_operational_users", stdout=second_output)
 
-        self.assertEqual(User.objects.filter(email__in=["admin@example.com", "staff@example.com", "coach@example.com"]).count(), 3)
+        self.assertEqual(
+            User.objects.filter(
+                email__in=[
+                    "admin@example.com",
+                    "staff@example.com",
+                    "coach@example.com",
+                    "coach.basketball@example.com",
+                    "coach.volleyball@example.com",
+                    "coach.merced@example.com",
+                    "coach.marianistas@example.com",
+                    "coach.sanagustin@example.com",
+                    "coach.assistant@example.com",
+                ]
+            ).count(),
+            9,
+        )
         self.assertTrue(User.objects.get(email="admin@example.com").groups.filter(name="admin").exists())
         self.assertTrue(User.objects.get(email="staff@example.com").groups.filter(name="staff").exists())
         self.assertTrue(User.objects.get(email="coach@example.com").groups.filter(name="coach").exists())
+        self.assertTrue(User.objects.get(email="coach.basketball@example.com").groups.filter(name="coach").exists())
         self.assertTrue(User.objects.get(email="coach@example.com").is_active)
         self.assertIsNotNone(authenticate(username="coach@example.com", password="Dinosaurios1!"))
-        self.assertIn("3 operational users", second_output.getvalue())
+        self.assertIn("9 operational users", second_output.getvalue())

@@ -3,8 +3,14 @@ from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
-from .models import Category, Court, Discipline, Venue
-from .serializers import CategorySerializer, CourtSerializer, DisciplineSerializer, VenueSerializer
+from .models import Category, ClassGroup, Court, Discipline, Venue
+from .serializers import (
+    CategorySerializer,
+    ClassGroupSerializer,
+    CourtSerializer,
+    DisciplineSerializer,
+    VenueSerializer,
+)
 
 
 class IsAcademicsManager(BasePermission):
@@ -120,3 +126,29 @@ class CategoryViewSet(ResultsListMixin, viewsets.ModelViewSet):
                 "override_allowed": True,
             }
         )
+
+
+class ClassGroupViewSet(ResultsListMixin, viewsets.ModelViewSet):
+    queryset = (
+        ClassGroup.objects.select_related("venue", "discipline", "category")
+        .prefetch_related("coaches", "schedules__court")
+        .all()
+    )
+    serializer_class = ClassGroupSerializer
+    permission_classes = [IsAcademicsManager]
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        venue_filter = self.request.query_params.get("venue")
+
+        if venue_filter:
+            queryset = queryset.filter(venue_id=venue_filter)
+
+        return queryset
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.status = "inactive"
+        instance.save(update_fields=["status"])
+
+        return Response(self.get_serializer(instance).data, status=status.HTTP_200_OK)

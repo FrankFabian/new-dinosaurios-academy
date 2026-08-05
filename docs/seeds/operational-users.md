@@ -13,6 +13,12 @@ Seeded users:
 - `admin@example.com` with product role `admin`
 - `staff@example.com` with product role `staff`
 - `coach@example.com` with product role `coach`
+- `coach.basketball@example.com` with product role `coach`
+- `coach.volleyball@example.com` with product role `coach`
+- `coach.merced@example.com` with product role `coach`
+- `coach.marianistas@example.com` with product role `coach`
+- `coach.sanagustin@example.com` with product role `coach`
+- `coach.assistant@example.com` with product role `coach`
 
 All users use the password `Dinosaurios1!`.
 

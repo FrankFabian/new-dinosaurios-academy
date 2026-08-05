@@ -6,6 +6,12 @@ SEED_USERS = [
     ("admin@example.com", "Admin Academy", "admin"),
     ("staff@example.com", "Staff Academy", "staff"),
     ("coach@example.com", "Coach Academy", "coach"),
+    ("coach.basketball@example.com", "Coach Basketball", "coach"),
+    ("coach.volleyball@example.com", "Coach Volleyball", "coach"),
+    ("coach.merced@example.com", "Coach Merced", "coach"),
+    ("coach.marianistas@example.com", "Coach Marianistas", "coach"),
+    ("coach.sanagustin@example.com", "Coach San Agustin", "coach"),
+    ("coach.assistant@example.com", "Coach Assistant", "coach"),
 ]
 
 
@@ -37,4 +43,4 @@ class Command(BaseCommand):
             user.save()
             user.groups.set([Group.objects.get(name=role)])
 
-        self.stdout.write(self.style.SUCCESS("Seeded 3 operational users for local development."))
+        self.stdout.write(self.style.SUCCESS(f"Seeded {len(SEED_USERS)} operational users for local development."))

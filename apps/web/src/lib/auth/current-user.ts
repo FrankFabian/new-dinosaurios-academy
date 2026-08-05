@@ -8,6 +8,7 @@ export type CurrentUser = {
   id: number;
   email: string;
   name: string;
+  permissions: string[];
   roles: Role[];
 };
 
@@ -28,6 +29,7 @@ type BackendUser = {
   email?: unknown;
   name?: unknown;
   roles?: unknown;
+  permissions?: unknown;
 };
 
 function getBackendUrl() {
@@ -43,6 +45,7 @@ function normalizeUser(user: BackendUser): CurrentUser {
     id: typeof user.id === "number" ? user.id : 0,
     email: typeof user.email === "string" ? user.email : "",
     name: typeof user.name === "string" ? user.name : "",
+    permissions: Array.isArray(user.permissions) ? user.permissions.filter((permission) => typeof permission === "string") : [],
     roles: Array.isArray(user.roles) ? user.roles.filter(isRole) : [],
   };
 }

@@ -20,9 +20,27 @@ class IsProductAdmin(BasePermission):
         return request.user.groups.filter(name="admin").exists()
 
 
+class IsProductAdminOrActiveCoachSelector(BasePermission):
+    def has_permission(self, request, view):
+        if not request.user.is_authenticated:
+            return False
+
+        if request.user.groups.filter(name="admin").exists():
+            return True
+
+        is_active_coach_selector = (
+            getattr(view, "action", None) == "list"
+            and request.method == "GET"
+            and request.query_params.get("role") == "coach"
+            and request.query_params.get("status") == "active"
+        )
+
+        return is_active_coach_selector and request.user.groups.filter(name="staff").exists()
+
+
 class OperationalUserViewSet(viewsets.ModelViewSet):
     serializer_class = OperationalUserSerializer
-    permission_classes = [IsProductAdmin]
+    permission_classes = [IsProductAdminOrActiveCoachSelector]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):

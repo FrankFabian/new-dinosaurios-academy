@@ -9,9 +9,17 @@
   --color-border: oklch(34% 0.012 150);
   --color-foreground: oklch(94% 0.006 150);
   --color-muted: oklch(74% 0.01 150);
+  --color-muted-foreground: oklch(74% 0.01 150);
   --color-primary: oklch(72% 0.105 155);
+  --color-primary-foreground: oklch(13% 0.008 150);
   --color-primary-soft: oklch(24% 0.035 155);
   --color-primary-strong: oklch(80% 0.115 155);
+  --color-accent: oklch(26% 0.014 150);
+  --color-accent-foreground: oklch(94% 0.006 150);
+  --color-input: oklch(34% 0.012 150);
+  --color-popover: oklch(18% 0.01 150);
+  --color-popover-foreground: oklch(94% 0.006 150);
+  --color-ring: oklch(72% 0.105 155);
   --color-success: oklch(72% 0.11 150);
   --color-warning: oklch(78% 0.125 82);
   --color-destructive: oklch(68% 0.155 28);

@@ -1,10 +1,11 @@
 from io import StringIO
 
 from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Permission
 from django.core.management import call_command
 from django.test import Client, TestCase
 
-from academics.models import Category, Court, Venue
+from academics.models import Category, ClassGroup, Court, Discipline, Venue
 
 
 class VenueApiTests(TestCase):
@@ -687,3 +688,417 @@ class AcademicStructureSeedTests(TestCase):
         self.assertEqual(Category.objects.get(name="Sub 12").min_age, 11)
         self.assertIsNone(Category.objects.get(name="Libre").min_age)
         self.assertIn("3 venues, 5 courts, 6 categories", second_output.getvalue())
+
+
+class ClassGroupSeedTests(TestCase):
+    def test_seed_class_groups_creates_local_groups_idempotently(self):
+        first_output = StringIO()
+        second_output = StringIO()
+
+        call_command("seed_class_groups", stdout=first_output)
+        call_command("seed_class_groups", stdout=second_output)
+
+        self.assertEqual(ClassGroup.objects.count(), 19)
+        self.assertEqual(sum(group.schedules.count() for group in ClassGroup.objects.all()), 38)
+        self.assertEqual(ClassGroup.objects.filter(status="active").count(), 18)
+        self.assertEqual(ClassGroup.objects.filter(status="inactive").count(), 1)
+        self.assertEqual(ClassGroup.objects.filter(discipline__slug="basketball").count(), 10)
+        self.assertEqual(ClassGroup.objects.filter(discipline__slug="volleyball").count(), 9)
+        self.assertEqual(ClassGroup.objects.filter(discipline__slug="basketball", status="active").count(), 9)
+        self.assertEqual(ClassGroup.objects.filter(discipline__slug="volleyball", status="active").count(), 9)
+        self.assertEqual(ClassGroup.objects.filter(venue__name="Colegio Nuestra Senora de la Merced").count(), 7)
+        self.assertEqual(ClassGroup.objects.filter(venue__name="Colegio Santa Maria Marianistas").count(), 6)
+        self.assertEqual(ClassGroup.objects.filter(venue__name="Colegio San Agustin").count(), 6)
+        self.assertTrue(ClassGroup.objects.filter(name="Sub 14 Basketball Merced Pausado", status="inactive").exists())
+        self.assertTrue(ClassGroup.objects.filter(name="Libre Volleyball San Agustin Sab", discipline__slug="volleyball").exists())
+        self.assertEqual(
+            list(ClassGroup.objects.get(name="Sub 12 Basketball Merced Lu Mie Vie").schedules.values_list("weekday", flat=True)),
+            [1, 3, 5],
+        )
+        self.assertEqual(
+            list(ClassGroup.objects.get(name="Sub 10 Basketball Marianistas Mar Jue").schedules.values_list("weekday", flat=True)),
+            [2, 4],
+        )
+        self.assertEqual(
+            list(ClassGroup.objects.get(name="Libre Volleyball San Agustin Sab").schedules.values_list("weekday", flat=True)),
+            [6],
+        )
+        self.assertEqual(ClassGroup.objects.get(name="Sub 12 Basketball Merced Lu Mie Vie").coaches.count(), 2)
+        self.assertIn("19 groups, 38 recurring schedules", second_output.getvalue())
+
+
+class ClassGroupApiTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin = User.objects.create_user(
+            username="admin-groups@example.com",
+            email="admin-groups@example.com",
+            password="correct-password",
+        )
+        self.admin.groups.add(Group.objects.get(name="admin"))
+        self.coach = User.objects.create_user(
+            username="coach-groups@example.com",
+            email="coach-groups@example.com",
+            password="correct-password",
+            first_name="Laura",
+            last_name="Torres",
+        )
+        self.coach.groups.add(Group.objects.get(name="coach"))
+        self.venue = Venue.objects.create(
+            name="Sede Surco",
+            address="Av. Primavera 123",
+            district="Surco",
+        )
+        self.court = Court.objects.create(venue=self.venue, name="Cancha 1")
+        self.discipline = Discipline.objects.get(slug="basketball")
+        self.category = Category.objects.create(name="Sub 12", code="U12", min_age=10, max_age=12)
+
+    def test_admin_can_create_and_list_class_groups_with_schedules_and_coaches(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Verde",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "mixed",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 1,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["name"], "Sub 12 Verde")
+        self.assertEqual(response.json()["gender_mode"], "mixed")
+        self.assertEqual(response.json()["coaches"][0]["email"], "coach-groups@example.com")
+        self.assertEqual(response.json()["schedules"][0]["court_name"], "Cancha 1")
+
+        list_response = self.client.get("/api/academics/class-groups/")
+
+        self.assertEqual(list_response.status_code, 200)
+        self.assertEqual(list_response.json()["results"][0]["name"], "Sub 12 Verde")
+
+    def test_admin_can_create_class_group_with_multiple_weekdays_same_time(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Tres dias",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "mixed",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 1,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    },
+                    {
+                        "weekday": 3,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    },
+                    {
+                        "weekday": 5,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    },
+                ],
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual([schedule["weekday"] for schedule in response.json()["schedules"]], [1, 3, 5])
+        self.assertEqual({schedule["start_time"] for schedule in response.json()["schedules"]}, {"16:00:00"})
+        self.assertEqual({schedule["end_time"] for schedule in response.json()["schedules"]}, {"17:30:00"})
+
+    def test_court_conflicts_are_detected_before_saving_class_group(self):
+        self.client.force_login(self.admin)
+        self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Verde",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "mixed",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 1,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+
+        response = self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Amarillo",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "female",
+                "coach_ids": [],
+                "schedules": [
+                    {
+                        "weekday": 1,
+                        "start_time": "17:00",
+                        "end_time": "18:00",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["conflicts"][0]["type"], "court")
+        self.assertEqual(response.json()["conflicts"][0]["resource_name"], "Cancha 1")
+
+    def test_coach_conflicts_are_detected_before_saving_class_group(self):
+        self.client.force_login(self.admin)
+        second_court = Court.objects.create(venue=self.venue, name="Cancha 2")
+        self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Verde",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "mixed",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 2,
+                        "start_time": "18:00",
+                        "end_time": "19:30",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+
+        response = self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 14 Verde",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "male",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 2,
+                        "start_time": "19:00",
+                        "end_time": "20:00",
+                        "court": second_court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["conflicts"][0]["type"], "coach")
+        self.assertEqual(response.json()["conflicts"][0]["resource_name"], "Laura Torres")
+
+    def test_user_with_override_permission_can_save_class_group_with_visible_conflict(self):
+        self.client.force_login(self.admin)
+        self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Verde",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "mixed",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 3,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+        staff = User.objects.create_user(
+            username="staff-override@example.com",
+            email="staff-override@example.com",
+            password="correct-password",
+        )
+        staff.groups.add(Group.objects.get(name="staff"))
+        staff.user_permissions.add(Permission.objects.get(codename="override_schedule_conflicts"))
+        self.client.force_login(staff)
+
+        response = self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Amarillo",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "female",
+                "coach_ids": [self.coach.id],
+                "override_conflicts": True,
+                "schedules": [
+                    {
+                        "weekday": 3,
+                        "start_time": "17:00",
+                        "end_time": "18:00",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["schedules"][0]["conflict_override"], True)
+        self.assertEqual(response.json()["schedules"][0]["conflict_snapshot"][0]["type"], "court")
+
+    def test_only_admin_and_staff_can_manage_class_groups(self):
+        payload = {
+            "name": "Sub 12 Verde",
+            "venue": self.venue.id,
+            "discipline": self.discipline.id,
+            "category": self.category.id,
+            "gender_mode": "mixed",
+            "coach_ids": [self.coach.id],
+            "schedules": [
+                {
+                    "weekday": 1,
+                    "start_time": "16:00",
+                    "end_time": "17:30",
+                    "court": self.court.id,
+                }
+            ],
+        }
+
+        anonymous_response = self.client.post(
+            "/api/academics/class-groups/",
+            data=payload,
+            content_type="application/json",
+        )
+        self.client.force_login(self.coach)
+        coach_response = self.client.post(
+            "/api/academics/class-groups/",
+            data=payload,
+            content_type="application/json",
+        )
+
+        self.assertEqual(anonymous_response.status_code, 403)
+        self.assertEqual(coach_response.status_code, 403)
+
+    def test_staff_can_create_class_group_with_active_coach_selector_data(self):
+        staff = User.objects.create_user(
+            username="staff-groups@example.com",
+            email="staff-groups@example.com",
+            password="correct-password",
+        )
+        staff.groups.add(Group.objects.get(name="staff"))
+        self.client.force_login(staff)
+
+        coaches_response = self.client.get("/api/accounts/users/?role=coach&status=active")
+        create_response = self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Staff",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "mixed",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 5,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(coaches_response.status_code, 200)
+        self.assertEqual(coaches_response.json()["results"][0]["email"], "coach-groups@example.com")
+        self.assertEqual(create_response.status_code, 201)
+
+    def test_admin_can_update_and_deactivate_class_group(self):
+        self.client.force_login(self.admin)
+        group = self.client.post(
+            "/api/academics/class-groups/",
+            data={
+                "name": "Sub 12 Verde",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "mixed",
+                "coach_ids": [self.coach.id],
+                "schedules": [
+                    {
+                        "weekday": 1,
+                        "start_time": "16:00",
+                        "end_time": "17:30",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        ).json()
+
+        update_response = self.client.patch(
+            f"/api/academics/class-groups/{group['id']}/",
+            data={
+                "name": "Sub 12 Competitivo",
+                "venue": self.venue.id,
+                "discipline": self.discipline.id,
+                "category": self.category.id,
+                "gender_mode": "male",
+                "coach_ids": [],
+                "schedules": [
+                    {
+                        "weekday": 4,
+                        "start_time": "15:00",
+                        "end_time": "16:30",
+                        "court": self.court.id,
+                    }
+                ],
+            },
+            content_type="application/json",
+        )
+        deactivate_response = self.client.delete(f"/api/academics/class-groups/{group['id']}/")
+
+        self.assertEqual(update_response.status_code, 200)
+        self.assertEqual(update_response.json()["name"], "Sub 12 Competitivo")
+        self.assertEqual(update_response.json()["gender_mode"], "male")
+        self.assertEqual(update_response.json()["schedules"][0]["weekday"], 4)
+        self.assertEqual(deactivate_response.status_code, 200)
+        self.assertEqual(deactivate_response.json()["status"], "inactive")
