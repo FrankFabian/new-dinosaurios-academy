@@ -15,6 +15,18 @@ SPECIAL_PERMISSIONS = [
             "en": "Allows saving schedules even when court or coach conflicts exist.",
         },
     },
+    {
+        "codename": "manage_scholarships",
+        "name": "Can manage scholarships",
+        "labels": {
+            "es": "Gestionar becas y descuentos",
+            "en": "Manage scholarships and discounts",
+        },
+        "descriptions": {
+            "es": "Permite crear, ajustar y revocar becas o descuentos con datos de auditoria.",
+            "en": "Allows creating, adjusting, and revoking scholarships or discounts with audit data.",
+        },
+    },
 ]
 
 

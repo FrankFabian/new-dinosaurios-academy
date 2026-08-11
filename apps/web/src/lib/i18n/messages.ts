@@ -442,6 +442,7 @@ const dictionaries = {
       },
       specialPermissionLabels: {
         override_schedule_conflicts: "Ignorar conflictos de horario",
+        manage_scholarships: "Gestionar becas y descuentos",
       },
       trueEmpty: {
         title: "Aun no hay usuarios operativos.",
@@ -576,6 +577,192 @@ const dictionaries = {
       permissionDenied: {
         title: "No tienes permiso para administrar grupos",
         description: "Solo administradores y staff pueden crear, editar o desactivar grupos.",
+      },
+    },
+    enrollments: {
+      eyebrow: "Operaciones",
+      title: "Matriculas",
+      description: "Gestiona matriculas activas, reglas de precio reutilizables y becas con auditoria.",
+      unavailable: "No pudimos cargar matriculas. Intenta nuevamente.",
+      emptyState: "No hay registros.",
+      createAction: "Nueva matricula",
+      cancelAction: "Cancelar",
+      endAction: "Finalizar matricula",
+      deactivateAction: "Desactivar regla",
+      revokeAction: "Revocar beca",
+      table: {
+        student: "Estudiante",
+        group: "Grupo",
+        category: "Categoria",
+        period: "Vigencia",
+        price: "Precio",
+        status: "Estado",
+        actions: "Acciones",
+      },
+      sections: {
+        enrollments: {
+          tab: "Matriculas",
+          title: "Matriculas activas",
+          description: "Asigna estudiantes a grupos y guarda el precio aplicado como snapshot.",
+          createAction: "Nueva matricula",
+          createTitle: "Crear matricula",
+        },
+        priceRules: {
+          tab: "Reglas de precio",
+          title: "Reglas de precio",
+          description: "Configura precios por sede, disciplina, categoria, genero y frecuencia semanal de clases.",
+          createAction: "Nueva regla",
+          createTitle: "Crear regla de precio",
+        },
+        scholarships: {
+          tab: "Becas",
+          title: "Becas y descuentos",
+          description: "Registra descuentos con motivo, vigencia, estado y auditoria.",
+          createAction: "Nueva beca",
+          createTitle: "Crear beca",
+        },
+      },
+      fields: {
+        student: "Estudiante",
+        classGroup: "Grupo",
+        effectiveCategory: "Categoria efectiva",
+        venue: "Sede",
+        discipline: "Disciplina",
+        category: "Categoria",
+        genderMode: "Genero",
+        weeklyFrequency: "Frecuencia semanal",
+        enrollmentOptional: "Matricula especifica",
+        discountType: "Tipo de descuento",
+        amount: "Monto",
+        value: "Valor",
+        startsOn: "Inicio",
+        endsOn: "Fin",
+        reason: "Motivo",
+        pricingNotes: "Notas de precio",
+        selectPlaceholder: "Selecciona una opcion",
+      },
+      filters: {
+        enrollments: {
+          active: "Activas",
+          ended: "Finalizadas",
+          all: "Todas",
+        },
+        priceRules: {
+          active: "Activas",
+          inactive: "Inactivas",
+          all: "Todas",
+        },
+        scholarships: {
+          active: "Activas",
+          revoked: "Revocadas",
+          all: "Todas",
+        },
+        venues: {
+          all: "Todas las sedes",
+        },
+        disciplines: {
+          all: "Todas las disciplinas",
+        },
+        categories: {
+          all: "Todas las categorias",
+        },
+        scholarship: {
+          all: "Con y sin beca",
+          with: "Con beca",
+          without: "Sin beca",
+        },
+      },
+      filterLabels: {
+        sections: "Secciones de matriculas",
+        status: "Estado",
+        scholarship: "Beca",
+      },
+      genderModes: {
+        male: "Masculino",
+        female: "Femenino",
+        mixed: "Mixto",
+      },
+      status: {
+        active: "Activa",
+        ended: "Finalizada",
+      },
+      priceRules: {
+        createAction: "Crear regla",
+        frequencyLabels: {
+          1: "1 vez por semana",
+          2: "2 veces por semana",
+          3: "3 veces por semana",
+          4: "4 veces por semana",
+          5: "5 veces por semana",
+          6: "6 veces por semana",
+          7: "7 veces por semana",
+        },
+        table: {
+          scope: "Alcance",
+          amount: "Monto",
+        },
+        status: {
+          active: "Activa",
+          inactive: "Inactiva",
+        },
+      },
+      scholarships: {
+        createAction: "Crear beca",
+        allActiveEnrollments: "Todas las matriculas activas",
+        specificEnrollment: "Matricula especifica",
+        table: {
+          application: "Aplicacion",
+          type: "Tipo",
+          value: "Valor",
+          reason: "Motivo",
+        },
+        discountTypes: {
+          percentage: "Porcentaje",
+          fixed_amount: "Monto fijo",
+        },
+        status: {
+          active: "Activa",
+          revoked: "Revocada",
+        },
+        permissionDenied: {
+          title: "No tienes permiso para gestionar becas",
+          description: "Solo usuarios admin o staff con el permiso Gestionar becas y descuentos pueden crear o revocar becas.",
+        },
+      },
+      trueEmpty: {
+        enrollments: {
+          title: "Aun no hay matriculas.",
+          description: "Crea una matricula cuando ya existan estudiantes, grupos y reglas de precio activas.",
+        },
+        priceRules: {
+          title: "Aun no hay reglas de precio.",
+          description: "Crea una regla por sede, disciplina, categoria, genero y frecuencia antes de matricular estudiantes.",
+        },
+        scholarships: {
+          title: "Aun no hay becas.",
+          description: "Registra una beca cuando exista una aprobacion con motivo y vigencia.",
+        },
+      },
+      filteredEmpty: {
+        title: "No hay registros con estos filtros.",
+        description: "Cambia el estado seleccionado para revisar otros registros.",
+        action: "Ver todos",
+      },
+      toasts: {
+        createSuccess: "Matricula creada.",
+        priceRuleSuccess: "Regla de precio creada.",
+        scholarshipSuccess: "Beca creada.",
+        endSuccess: "Matricula finalizada.",
+        deactivateSuccess: "Regla desactivada.",
+        revokeSuccess: "Beca revocada.",
+        error: "No pudimos completar la accion. Revisa los campos e intenta nuevamente.",
+      },
+      validation: {
+        required: "Completa este campo.",
+      },
+      permissionDenied: {
+        title: "No tienes permiso para administrar matriculas",
+        description: "Solo administradores y staff pueden crear matriculas y reglas de precio.",
       },
     },
   },
@@ -1016,6 +1203,7 @@ const dictionaries = {
       },
       specialPermissionLabels: {
         override_schedule_conflicts: "Override schedule conflicts",
+        manage_scholarships: "Manage scholarships and discounts",
       },
       trueEmpty: {
         title: "No operational users yet.",
@@ -1150,6 +1338,192 @@ const dictionaries = {
       permissionDenied: {
         title: "You do not have permission to manage groups",
         description: "Only admins and staff can create, edit, or deactivate groups.",
+      },
+    },
+    enrollments: {
+      eyebrow: "Operations",
+      title: "Enrollments",
+      description: "Manage active enrollments, reusable price rules, and audited scholarships.",
+      unavailable: "We could not load enrollments. Try again.",
+      emptyState: "No records.",
+      createAction: "New enrollment",
+      cancelAction: "Cancel",
+      endAction: "End enrollment",
+      deactivateAction: "Deactivate rule",
+      revokeAction: "Revoke scholarship",
+      table: {
+        student: "Student",
+        group: "Group",
+        category: "Category",
+        period: "Period",
+        price: "Price",
+        status: "Status",
+        actions: "Actions",
+      },
+      sections: {
+        enrollments: {
+          tab: "Enrollments",
+          title: "Active enrollments",
+          description: "Assign students to groups and store the applied price as a snapshot.",
+          createAction: "New enrollment",
+          createTitle: "Create enrollment",
+        },
+        priceRules: {
+          tab: "Price rules",
+          title: "Price rules",
+          description: "Configure prices by venue, discipline, category, gender, and weekly class frequency.",
+          createAction: "New rule",
+          createTitle: "Create price rule",
+        },
+        scholarships: {
+          tab: "Scholarships",
+          title: "Scholarships and discounts",
+          description: "Record discounts with reason, dates, status, and audit data.",
+          createAction: "New scholarship",
+          createTitle: "Create scholarship",
+        },
+      },
+      fields: {
+        student: "Student",
+        classGroup: "Group",
+        effectiveCategory: "Effective category",
+        venue: "Venue",
+        discipline: "Discipline",
+        category: "Category",
+        genderMode: "Gender",
+        weeklyFrequency: "Weekly frequency",
+        enrollmentOptional: "Specific enrollment",
+        discountType: "Discount type",
+        amount: "Amount",
+        value: "Value",
+        startsOn: "Start",
+        endsOn: "End",
+        reason: "Reason",
+        pricingNotes: "Pricing notes",
+        selectPlaceholder: "Select an option",
+      },
+      filters: {
+        enrollments: {
+          active: "Active",
+          ended: "Ended",
+          all: "All",
+        },
+        priceRules: {
+          active: "Active",
+          inactive: "Inactive",
+          all: "All",
+        },
+        scholarships: {
+          active: "Active",
+          revoked: "Revoked",
+          all: "All",
+        },
+        venues: {
+          all: "All venues",
+        },
+        disciplines: {
+          all: "All disciplines",
+        },
+        categories: {
+          all: "All categories",
+        },
+        scholarship: {
+          all: "With and without scholarship",
+          with: "With scholarship",
+          without: "Without scholarship",
+        },
+      },
+      filterLabels: {
+        sections: "Enrollment sections",
+        status: "Status",
+        scholarship: "Scholarship",
+      },
+      genderModes: {
+        male: "Male",
+        female: "Female",
+        mixed: "Mixed",
+      },
+      status: {
+        active: "Active",
+        ended: "Ended",
+      },
+      priceRules: {
+        createAction: "Create rule",
+        frequencyLabels: {
+          1: "1 time per week",
+          2: "2 times per week",
+          3: "3 times per week",
+          4: "4 times per week",
+          5: "5 times per week",
+          6: "6 times per week",
+          7: "7 times per week",
+        },
+        table: {
+          scope: "Scope",
+          amount: "Amount",
+        },
+        status: {
+          active: "Active",
+          inactive: "Inactive",
+        },
+      },
+      scholarships: {
+        createAction: "Create scholarship",
+        allActiveEnrollments: "All active enrollments",
+        specificEnrollment: "Specific enrollment",
+        table: {
+          application: "Application",
+          type: "Type",
+          value: "Value",
+          reason: "Reason",
+        },
+        discountTypes: {
+          percentage: "Percentage",
+          fixed_amount: "Fixed amount",
+        },
+        status: {
+          active: "Active",
+          revoked: "Revoked",
+        },
+        permissionDenied: {
+          title: "You do not have permission to manage scholarships",
+          description: "Only admins or staff with Manage scholarships and discounts can create or revoke scholarships.",
+        },
+      },
+      trueEmpty: {
+        enrollments: {
+          title: "No enrollments yet.",
+          description: "Create an enrollment once active students, groups, and price rules exist.",
+        },
+        priceRules: {
+          title: "No price rules yet.",
+          description: "Create a rule by venue, discipline, category, gender, and frequency before enrolling students.",
+        },
+        scholarships: {
+          title: "No scholarships yet.",
+          description: "Record a scholarship when an approval has a reason and date range.",
+        },
+      },
+      filteredEmpty: {
+        title: "No records match these filters.",
+        description: "Change the selected status to review other records.",
+        action: "View all",
+      },
+      toasts: {
+        createSuccess: "Enrollment created.",
+        priceRuleSuccess: "Price rule created.",
+        scholarshipSuccess: "Scholarship created.",
+        endSuccess: "Enrollment ended.",
+        deactivateSuccess: "Rule deactivated.",
+        revokeSuccess: "Scholarship revoked.",
+        error: "We could not complete the action. Review the fields and try again.",
+      },
+      validation: {
+        required: "Complete this field.",
+      },
+      permissionDenied: {
+        title: "You do not have permission to manage enrollments",
+        description: "Only admins and staff can create enrollments and price rules.",
       },
     },
   },
