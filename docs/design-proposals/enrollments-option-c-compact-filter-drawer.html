@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Matriculas, opcion C</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --background: oklch(13% 0.008 150);
+        --surface: oklch(18% 0.01 150);
+        --surface-raised: oklch(22% 0.012 150);
+        --surface-soft: oklch(26% 0.014 150);
+        --border: oklch(34% 0.012 150);
+        --foreground: oklch(94% 0.006 150);
+        --muted: oklch(74% 0.01 150);
+        --primary: oklch(72% 0.105 155);
+        --primary-soft: oklch(24% 0.035 155);
+        --warning: oklch(78% 0.125 82);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 14px;
+      }
+
+      .panel,
+      .side {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 650;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+        letter-spacing: 0;
+      }
+
+      .description {
+        max-width: 660px;
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .button {
+        min-height: 34px;
+        border: 1px solid oklch(64% 0.12 158);
+        border-radius: 8px;
+        background: oklch(45% 0.12 158);
+        color: var(--foreground);
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        background: oklch(15% 0.01 150);
+        padding: 10px 14px;
+      }
+
+      .tab {
+        min-height: 32px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        padding: 6px 10px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .tab[aria-selected="true"] {
+        border-color: var(--border);
+        background: var(--surface-raised);
+        color: var(--foreground);
+      }
+
+      .quick {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 14px;
+      }
+
+      .chip {
+        min-height: 30px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--foreground);
+        padding: 5px 10px;
+        font-size: 13px;
+      }
+
+      .chip.is-active {
+        border-color: oklch(62% 0.12 155);
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-weight: 650;
+      }
+
+      .advanced {
+        margin-left: auto;
+        min-height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-raised);
+        color: var(--foreground);
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      th,
+      td {
+        border-top: 1px solid var(--border);
+        padding: 13px 16px;
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      tbody tr:hover {
+        background: var(--surface-raised);
+      }
+
+      .student {
+        width: 21%;
+      }
+
+      .group {
+        width: 32%;
+      }
+
+      .category {
+        width: 11%;
+      }
+
+      .period {
+        width: 12%;
+      }
+
+      .price {
+        width: 12%;
+        text-align: right;
+      }
+
+      .status {
+        width: 10%;
+      }
+
+      .name {
+        font-weight: 700;
+      }
+
+      .muted {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .money {
+        font-weight: 750;
+      }
+
+      .discount {
+        color: var(--warning);
+      }
+
+      .badge {
+        display: inline-flex;
+        min-height: 28px;
+        align-items: center;
+        border: 1px solid oklch(45% 0.09 150);
+        border-radius: 999px;
+        background: oklch(18% 0.025 150);
+        color: var(--primary);
+        padding: 4px 9px;
+        font-size: 13px;
+      }
+
+      .side {
+        padding: 14px;
+      }
+
+      .side h2 {
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+
+      .side p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .side .field {
+        margin-bottom: 10px;
+      }
+
+      .side label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 650;
+        text-transform: uppercase;
+      }
+
+      .side .control {
+        min-height: 34px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-raised);
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+
+      .notes {
+        margin-top: 18px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: oklch(15% 0.01 150);
+        padding: 14px 16px;
+      }
+
+      .notes h2 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .notes ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="layout">
+        <section class="panel">
+          <div class="header">
+            <div>
+              <p class="eyebrow">Operaciones</p>
+              <h1>Matriculas</h1>
+              <p class="description">Gestiona matriculas activas, reglas de precio reutilizables y becas con auditoria.</p>
+            </div>
+            <button class="button">Nueva matricula</button>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Secciones">
+            <button class="tab" aria-selected="true">Matriculas</button>
+            <button class="tab" aria-selected="false">Reglas de precio</button>
+            <button class="tab" aria-selected="false">Becas</button>
+          </div>
+
+          <div class="quick" aria-label="Filtros principales">
+            <button class="chip is-active">Activas</button>
+            <button class="chip">Finalizadas</button>
+            <button class="chip">Todas</button>
+            <button class="chip">Con beca</button>
+            <button class="chip">Sin beca</button>
+            <button class="advanced">Filtros avanzados</button>
+          </div>
+
+          <table aria-label="Matriculas">
+            <thead>
+              <tr>
+                <th class="student">Estudiante</th>
+                <th class="group">Grupo</th>
+                <th class="category">Categoria</th>
+                <th class="period">Inicio</th>
+                <th class="price">Precio</th>
+                <th class="status">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="name">Valeria Campos</div></td>
+                <td><div>Libre Volleyball San Agustin Sab</div><div class="muted">San Agustin, Volleyball, 1 vez</div></td>
+                <td>Libre</td>
+                <td>2026-03-01</td>
+                <td class="price"><div class="money">S/ 215.00</div><div class="muted">Base S/ 215.00</div></td>
+                <td><span class="badge">Activa</span></td>
+              </tr>
+              <tr>
+                <td><div class="name">Tomas Mendoza</div></td>
+                <td><div>Sub 12 Volleyball Marianistas Lu Mie Vie</div><div class="muted">Marianistas, Volleyball, 3 veces</div></td>
+                <td>Sub 12</td>
+                <td>2026-03-01</td>
+                <td class="price"><div class="money discount">S/ 150.00</div><div class="muted">Base S/ 175.00</div></td>
+                <td><span class="badge">Activa</span></td>
+              </tr>
+              <tr>
+                <td><div class="name">Luciana Rivas</div></td>
+                <td><div>Sub 12 Basketball Merced Lu Mie Vie</div><div class="muted">Merced, Basketball, 3 veces</div></td>
+                <td>Sub 12</td>
+                <td>2026-03-01</td>
+                <td class="price"><div class="money discount">S/ 90.00</div><div class="muted">Base S/ 180.00</div></td>
+                <td><span class="badge">Activa</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <aside class="side" aria-label="Filtros avanzados abiertos">
+          <h2>Filtros avanzados</h2>
+          <p>Usa estos campos cuando necesites reducir listas largas sin llenar la barra principal.</p>
+          <div class="field">
+            <label>Sede</label>
+            <div class="control">Todas</div>
+          </div>
+          <div class="field">
+            <label>Disciplina</label>
+            <div class="control">Todas</div>
+          </div>
+          <div class="field">
+            <label>Categoria</label>
+            <div class="control">Todas</div>
+          </div>
+          <div class="field">
+            <label>Frecuencia</label>
+            <div class="control">Todas</div>
+          </div>
+          <div class="field">
+            <label>Inicio</label>
+            <div class="control">Todo el periodo</div>
+          </div>
+        </aside>
+      </div>
+
+      <section class="notes">
+        <h2>Opcion C: filtros principales mas panel avanzado</h2>
+        <ul>
+          <li>La tabla queda mas limpia y los filtros de alto uso siguen visibles.</li>
+          <li>El panel puede ser sheet/drawer en la app real, especialmente en mobile.</li>
+          <li>Recomendada si el modulo tendra muchos filtros, pero el uso diario sera por estado y beca.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

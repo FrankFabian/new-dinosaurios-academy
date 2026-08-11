@@ -59,7 +59,10 @@ class SessionAuthenticationTests(TestCase):
         response = self.client.get("/api/auth/me/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["user"]["permissions"], ["override_schedule_conflicts"])
+        self.assertEqual(
+            response.json()["user"]["permissions"],
+            ["override_schedule_conflicts", "manage_scholarships"],
+        )
 
     def test_rejects_unauthenticated_access_to_current_user(self):
         response = self.client.get("/api/auth/me/")
@@ -323,7 +326,18 @@ class OperationalUserApiTests(TestCase):
                         "es": "Permite guardar horarios aunque existan conflictos de cancha o entrenador.",
                         "en": "Allows saving schedules even when court or coach conflicts exist.",
                     },
-                }
+                },
+                {
+                    "codename": "manage_scholarships",
+                    "labels": {
+                        "es": "Gestionar becas y descuentos",
+                        "en": "Manage scholarships and discounts",
+                    },
+                    "descriptions": {
+                        "es": "Permite crear, ajustar y revocar becas o descuentos con datos de auditoria.",
+                        "en": "Allows creating, adjusting, and revoking scholarships or discounts with audit data.",
+                    },
+                },
             ],
         )
 
